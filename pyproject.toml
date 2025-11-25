@@ -1,0 +1,110 @@
+[tool.poetry]
+name = "demo-fastapi-orm"
+version = "0.1.0"
+description = "FastAPI Multi-Database ORM Demo - PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch"
+authors = ["WorkIndia Team <tech@workindia.in>"]
+readme = "README.md"
+packages = [{include = "wi_orm_ms"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = {extras = ["standard"], version = "^0.104.1"}
+uvicorn = {extras = ["standard"], version = "^0.24.0"}
+pydantic = {extras = ["email"], version = "^2.0.0"}
+pydantic-settings = "^2.0.0"
+tortoise-orm = {extras = ["asyncpg", "asyncmy"], version = "^0.21.0"}
+cryptography = "^41.0.0"  # Required for MySQL 8+ authentication (caching_sha2_password)
+redis = {extras = ["hiredis"], version = "^5.0.0"}
+motor = "^3.3.2"
+elasticsearch = {extras = ["async"], version = "^8.11.0"}
+python-multipart = "^0.0.6"
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+alembic = "^1.13.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.3"
+pytest-asyncio = "^0.21.1"
+pytest-cov = "^4.1.0"
+httpx = "^0.25.2"
+black = "^23.11.0"
+isort = "^5.12.0"
+flake8 = "^6.1.0"
+mypy = "^1.7.1"
+pre-commit = "^3.6.0"
+
+[tool.poetry.group.test.dependencies]
+pytest-mock = "^3.12.0"
+faker = "^20.1.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["wi_orm_ms"]
+known_third_party = ["fastapi", "pydantic", "tortoise", "redis", "motor"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=wi_orm_ms",
+    "--cov-report=term-missing",
+    "--cov-report=html:htmlcov",
+    "--cov-fail-under=85"
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+    "postgres: PostgreSQL specific tests",
+    "mysql: MySQL specific tests",
+    "redis: Redis specific tests",
+    "mongodb: MongoDB specific tests",
+    "elasticsearch: Elasticsearch specific tests"
+]

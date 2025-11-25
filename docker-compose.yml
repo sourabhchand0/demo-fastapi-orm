@@ -1,0 +1,139 @@
+services:
+  # Main application
+  demo-fastapi-orm:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - API_V1_PREFIX=/api/v1
+      - POSTGRES_URL=postgres://wi_orm:wi_orm_password@postgres:5432/wi_orm_demo
+      - MYSQL_URL=mysql://wi_orm:wi_orm_password@mysql:3306/wi_orm_demo
+      - REDIS_URL=redis://redis:6379/0
+      - MONGODB_URL=mongodb://wi_orm:password@mongodb:27017/wi_orm_demo?authSource=admin
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - SECRET_KEY=dev-secret-key-change-in-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - demo-fastapi-orm-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=wi_orm_demo
+      - POSTGRES_USER=wi_orm
+      - POSTGRES_PASSWORD=wi_orm_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wi_orm -d wi_orm_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - demo-fastapi-orm-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=wi_orm_demo
+      - MYSQL_USER=wi_orm
+      - MYSQL_PASSWORD=wi_orm_password
+      - MYSQL_ROOT_PASSWORD=rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "wi_orm", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - demo-fastapi-orm-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - demo-fastapi-orm-network
+
+  # MongoDB
+  mongodb:
+    image: mongo:7-jammy
+    environment:
+      - MONGO_INITDB_DATABASE=wi_orm_demo
+      - MONGO_INITDB_ROOT_USERNAME=wi_orm
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts/init-mongodb.js:/docker-entrypoint-initdb.d/init.js
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - demo-fastapi-orm-network
+
+  # Elasticsearch
+  elasticsearch:
+    platform: linux/amd64
+    image: elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - demo-fastapi-orm-network
+
+volumes:
+  postgres_data:
+  mysql_data:
+  redis_data:
+  mongodb_data:
+  elasticsearch_data:
+
+networks:
+  demo-fastapi-orm-network:
+    driver: bridge

@@ -1,0 +1,23 @@
+repos:
+-   repo: https://github.com/ambv/black
+    rev: stable
+    hooks:
+    - id: black
+      language_version: python3.10
+-   repo: https://github.com/PyCQA/flake8
+    rev: 3.8.4
+    hooks:
+    - id: flake8
+      args: ['--select=B,C,E,F,W,T4,B9', '--max-complexity=18', '--max-line-length=79', '--ignore=E722,E203,E501,W503,F405']
+      exclude: '.*\/migrations\/.*'
+- repo: https://github.com/pre-commit/mirrors-mypy
+  rev: v1.10.0
+  hooks:
+    - id: mypy
+      additional_dependencies:
+        - typing-extensions
+        - "pydantic>=1.10,<2"
+      args:
+        - --pretty
+        - --show-error-codes
+      files: ^app/

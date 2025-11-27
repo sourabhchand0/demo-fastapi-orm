@@ -9,6 +9,7 @@ class Product(models.Model):
 
     id = fields.IntField(pk=True)
     name = fields.CharField(max_length=200)
+    full_name = fields.CharField(max_length=200, null=True)
     description = fields.TextField(null=True)
     price = fields.DecimalField(max_digits=10, decimal_places=2)
     stock_quantity = fields.IntField(default=0)

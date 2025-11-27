@@ -75,7 +75,7 @@ ipython_config.py
 __pypackages__/
 
 # Environments
-#.env
+.env
 .venv
 env/
 venv/
@@ -101,3 +101,4 @@ venv.bak/
 *.iws
 ## mpeltonen/sbt-idea plugin
 .idea_modules/.env
+.DS_Store

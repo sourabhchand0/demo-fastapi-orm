@@ -127,16 +127,16 @@ async def root():
 
 
 # Include PostgreSQL module routers
-from postgres.routers.user import router as postgres_user_router
-from postgres.routers.sql import router as postgres_sql_router
+from postgres_module.routers.user import router as postgres_user_router
+from postgres_module.routers.sql import router as postgres_sql_router
 
 app.include_router(postgres_user_router, prefix=settings.api_v1_prefix)
 app.include_router(postgres_sql_router, prefix=settings.api_v1_prefix)
 
 # Include MySQL module routers
-from mysql.routers.product import router as mysql_product_router
-from mysql.routers.order import router as mysql_order_router
-from mysql.routers.sql import router as mysql_sql_router
+from mysql_module.routers.product import router as mysql_product_router
+from mysql_module.routers.order import router as mysql_order_router
+from mysql_module.routers.sql import router as mysql_sql_router
 
 app.include_router(mysql_product_router, prefix=settings.api_v1_prefix)
 app.include_router(mysql_order_router, prefix=settings.api_v1_prefix)
@@ -148,7 +148,7 @@ from redis_module.routers.cache import router as redis_cache_router
 app.include_router(redis_cache_router, prefix=settings.api_v1_prefix)
 
 # Include MongoDB module router
-from mongodb.routers.logs import router as mongodb_logs_router
+from mongodb_module.routers.logs import router as mongodb_logs_router
 
 app.include_router(mongodb_logs_router, prefix=settings.api_v1_prefix)
 

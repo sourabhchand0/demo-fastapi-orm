@@ -101,14 +101,14 @@ class DatabaseManager:
             config["connections"]["default"] = settings.postgres_url
             config["connections"]["postgres"] = settings.postgres_url
             config["apps"]["postgres"] = {
-                "models": ["postgres.models.user"],
+                "models": ["postgres_module.models.user"],
                 "default_connection": "postgres",
             }
 
         if settings.mysql_url:
             config["connections"]["mysql"] = settings.mysql_url
             config["apps"]["mysql"] = {
-                "models": ["mysql.models.product"],
+                "models": ["mysql_module.models.product"],
                 "default_connection": "mysql",
             }
 

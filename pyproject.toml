@@ -21,6 +21,12 @@ python-multipart = "^0.0.6"
 python-jose = {extras = ["cryptography"], version = "^3.3.0"}
 passlib = {extras = ["bcrypt"], version = "^1.7.4"}
 alembic = "^1.13.1"
+aerich = "^0.9.2"
+sqlalchemy = "^2.0.23"
+# Note: asyncpg and asyncmy are already installed via tortoise-orm extras
+# They're listed here for clarity, but not strictly required
+# asyncpg = "^0.29.0"  # Already installed via tortoise-orm[asyncpg]
+# asyncmy = "^0.2.0"   # Already installed via tortoise-orm[asyncmy] (can use instead of aiomysql)
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4.3"
@@ -108,3 +114,7 @@ markers = [
     "mongodb: MongoDB specific tests",
     "elasticsearch: Elasticsearch specific tests"
 ]
+[tool.aerich]
+tortoise_orm = "core.config.TORTOISE_ORM"
+location = "./migrations"
+src_folder = "./."

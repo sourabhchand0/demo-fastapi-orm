@@ -301,22 +301,28 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 ### Aerich Commands
 
 ```bash
-# Initialize
-aerich init -t core.config.TORTOISE_ORM
+# 1. Initialize Aerich with Tortoise config
+aerich init -t core.config.TORTOISE_ORM --location ./migrations
 
-# Create migration
-aerich migrate --name "description"
+# 2. Initialize MySQL database
+aerich --app mysql init-db
 
-# Apply migrations
-aerich upgrade
+# 3. Create migration for MySQL
+aerich --app mysql migrate --name "add_user_field"
 
-# Rollback
-aerich downgrade
+# 4. Apply MySQL migrations
+aerich --app mysql upgrade
 
-# Show history
+# 5. Rollback last migration (if needed)
+aerich --app mysql downgrade
+
+# After upgrade: Start your application
+# The database schema is now updated and ready
+
+# 6. Show all migration history
 aerich history
 
-# Show current version
+# 7. Show latest head versions per app
 aerich heads
 ```
 

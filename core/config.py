@@ -117,3 +117,61 @@ except Exception as e:
         mongodb_url="mongodb://localhost:27017/wi_orm_demo",
         elasticsearch_url="http://localhost:9200",
     )
+
+
+# Tortoise ORM configuration for Aerich migrations
+# This is used by aerich to understand the database structure
+
+# Tortoise ORM configuration for Aerich migrations
+# This is used by aerich to understand the database structure
+
+TORTOISE_ORM = {
+    "connections": {
+        # Primary DB (MySQL) – also used as "default" connection
+        "default": settings.mysql_url
+        or "mysql://wi_orm:wi_orm_password@localhost:3306/wi_orm_demo",
+
+        # Secondary DB (Postgres)
+        "postgres": settings.postgres_url
+        or "postgresql://wi_orm:wi_orm_password@localhost:5432/wi_orm_demo",
+        "mongodb": settings.mongodb_url
+        or "mongodb://localhost:27017/wi_orm_demo",
+    },
+    "apps": {
+        # MySQL app: product/order/order_item + Aerich tracking
+        "mysql": {
+            "models": [
+                "mysql_module.models.product",
+                "aerich.models",  # Aerich migration history lives in MySQL
+            ],
+            "default_connection": "default",  # uses MySQL ("default" connection)
+        },
+        # Postgres app: user models only
+        "postgres": {
+            "models": [
+                "postgres_module.models.user",
+                # Note: do NOT include "aerich.models" here
+            ],
+            "default_connection": "postgres",  # uses Postgres connection
+        },
+        "mongodb": {
+        },
+    },
+    "timezone": "UTC",
+}
+
+# Build connections and apps based on available database URLs
+# if settings.postgres_url:
+#     TORTOISE_ORM["connections"]["default"] = settings.postgres_url
+#     TORTOISE_ORM["connections"]["postgres"] = settings.postgres_url
+#     TORTOISE_ORM["apps"]["postgres"] = {
+#         "models": ["postgres.models.user", "aerich.models"],  # aerich.models required for migrations
+#         "default_connection": "postgres",
+#     }
+
+# if settings.mysql_url:
+#     TORTOISE_ORM["connections"]["mysql"] = settings.mysql_url
+#     TORTOISE_ORM["apps"]["mysql"] = {
+#         "models": ["mysql.models.product", "aerich.models"],  # aerich.models required for migrations
+#         "default_connection": "mysql",
+#     }
